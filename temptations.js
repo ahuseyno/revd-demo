@@ -1,24 +1,24 @@
 // Document order; existing IDs remain stable so browser history and drafts survive.
 const C=(id,name,desc,icon,intro)=>({id,name,desc,icon,intro});
 export const cats=[
-  C('scroll','Scroll Sinkhole','Social media, news, and short videos.','phone','Give your attention a little room.'),
-  C('snack','Snack Attack','Sugar, snacks, and impulsive food choices.','leaf','Make room to notice what you need, without judging food.'),
-  C('watch','Netflix & Numb','Binge-watching TV and videos.','tv','Choose what happens after the credits.'),
-  C('fantasy','Fantasy Loop','Porn and compulsive sexual behaviors.','loop','Notice the pull without judging yourself.'),
-  C('substance','Booze & Blur','Alcohol and drug-related urges.','heart','You deserve support, without judgment.'),
-  C('nicotine','Nic Fix','Vaping, cigarettes, and dip.','leaf','Name the moment and choose some support.'),
-  C('gaming','XP Grind','Gaming and the pull of one more round.','game','Make room for a choice between rounds.'),
-  C('people','The Yes Mess','People pleasing and overpromising.','chat','You can be kind and have limits.'),
-  C('perfect','Perfectionism Prison','Workaholism and unrealistic standards.','spark','Let enough be something you can recognize.'),
-  C('love','Love Loop','Seeking attention and love obsession.','heart','Make a little space for your own needs.'),
-  C('couch','Couch Lockdown','Avoiding movement and feeling stuck.','sun','Choose a change that fits your body and energy.'),
-  C('shopping','Cart Creep','Impulse shopping.','cart','Give the purchase a little room to wait.'),
-  C('gamble','Gamble Goblin','Gambling and money risk-taking.','chart','Step back from the next bet and connect with support.'),
-  C('drama','Chaos Carousel','Gossip, drama, and arguments.','chat','Choose how you want to take part.'),
-  C('anger','Rage Rush','Anger and the urge to react.','bolt','Give yourself room before the next response.'),
-  C('task','Task Dodge','Procrastinating on tasks.','clock','Make the first step ridiculously small.'),
-  C('think','Analysis Paralysis','Overthinking and rumination.','loop','You don’t have to solve everything now.'),
-  C('truth','Truth Dodge','Avoiding honesty with yourself or others.','book','Start with one honest sentence to yourself.')
+  C('scroll','Scroll Sinkhole','Social media, news, and short videos.','🌀','Give your attention a little room.'),
+  C('snack','Snack Attack','Sugar, snacks, and impulsive food choices.','🍟','Make room to notice what you need, without judging food.'),
+  C('watch','Netflix & Numb','Binge-watching TV and videos.','📺','Choose what happens after the credits.'),
+  C('fantasy','Fantasy Loop','Porn and compulsive sexual behaviors.','🍆','Notice the pull without judging yourself.'),
+  C('substance','Booze & Blur','Alcohol and drug-related urges.','🍷','You deserve support, without judgment.'),
+  C('nicotine','Nic Fix','Vaping, cigarettes, and dip.','🚬','Name the moment and choose some support.'),
+  C('gaming','XP Grind','Gaming and the pull of one more round.','🎮','Make room for a choice between rounds.'),
+  C('people','The Yes Mess','People pleasing and overpromising.','👍','You can be kind and have limits.'),
+  C('perfect','Perfectionism Prison','Workaholism and unrealistic standards.','🎯','Let enough be something you can recognize.'),
+  C('love','Love Loop','Seeking attention and love obsession.','💘','Make a little space for your own needs.'),
+  C('couch','Couch Lockdown','Avoiding movement and feeling stuck.','🛋️','Choose a change that fits your body and energy.'),
+  C('shopping','Cart Creep','Impulse shopping.','🛒','Give the purchase a little room to wait.'),
+  C('gamble','Gamble Goblin','Gambling and money risk-taking.','📉','Step back from the next bet and connect with support.'),
+  C('drama','Chaos Carousel','Gossip, drama, and arguments.','🎭','Choose how you want to take part.'),
+  C('anger','Rage Rush','Anger and the urge to react.','😡','Give yourself room before the next response.'),
+  C('task','Task Dodge','Procrastinating on tasks.','🕒','Make the first step ridiculously small.'),
+  C('think','Analysis Paralysis','Overthinking and rumination.','🔄','You don’t have to solve everything now.'),
+  C('truth','Truth Dodge','Avoiding honesty with yourself or others.','🕶️','Start with one honest sentence to yourself.')
 ];
 
 const A=(id,category,title,desc,seconds,points,icon,why,prompt)=>({id,category,title,desc,seconds,points,icon,why,prompt});
