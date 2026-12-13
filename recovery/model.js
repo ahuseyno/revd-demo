@@ -1,3 +1,5 @@
+import {catalog} from './catalog.js';
+const units=new Set(catalog.flatMap(c=>c.units));
 export const KEY='revd.kratom.v1';
 export const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export const localInput=(d=new Date())=>`${dayKey(d)}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
@@ -5,7 +7,7 @@ export const uid=()=>crypto.randomUUID();
 export const fresh=()=>({version:1,plan:null,logs:[],practices:[],drafts:{},notified:[],settings:{reminders:false,details:false,contact:'',reason:''},sample:false});
 const validDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&dayKey(new Date(s+'T12:00:00'))===s;
 export function validatePlan(p){
-  if(!p.product?.trim()||!p.form||!['g','mg','mL','capsules','tablets','units'].includes(p.unit))throw Error('Enter a product, form, and measurement unit.');
+  if(!p.product?.trim()||!p.form||!units.has(p.unit))throw Error('Enter a product, form, and measurement unit.');
   if(!p.stages?.length)throw Error('Add at least one stage.');
   const ordered=[...p.stages].sort((a,b)=>a.start.localeCompare(b.start));
   for(let i=0;i<ordered.length;i++){
@@ -13,20 +15,20 @@ export function validatePlan(p){
     if(!validDate(s.start)||!validDate(s.end)||s.end<s.start)throw Error('Each stage needs a valid start and end date.');
     if(i&&s.start<=ordered[i-1].end)throw Error('Stage dates overlap. Use separate date ranges.');
     if((new Date(s.end+'T12:00:00')-new Date(s.start+'T12:00:00'))/86400000>365)throw Error('Keep each stage within one year for this demo.');
-    if(!s.doses?.length)throw Error('Add at least one scheduled dose per stage.');
+    if(!s.doses?.length)throw Error('Add at least one time per stage.');
     const times=new Set();
     for(const d of s.doses){
-      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)||times.has(d.time))throw Error('Use valid, unique dose times within each stage.');
-      if(d.amount===''||!Number.isFinite(Number(d.amount))||Number(d.amount)<=0)throw Error('Enter a positive amount for every dose. No amounts are calculated for you.');
+      if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)||times.has(d.time))throw Error('Use valid, unique times within each stage.');
+      if(p.mode!=='check'&&(d.amount===''||!Number.isFinite(Number(d.amount))||Number(d.amount)<=0))throw Error('Enter a positive amount for every dose. No amounts are calculated for you.');
       times.add(d.time);
     }
   }
-  return {...p,product:p.product.trim(),stages:ordered.map(s=>({...s,doses:[...s.doses].map(d=>({...d,amount:Number(d.amount)})).sort((a,b)=>a.time.localeCompare(b.time))}))};
+  return {...p,product:p.product.trim(),stages:ordered.map(s=>({...s,doses:[...s.doses].map(d=>({...d,amount:p.mode==='check'?null:Number(d.amount)})).sort((a,b)=>a.time.localeCompare(b.time))}))};
 }
 export function schedule(p,day=dayKey()){
   if(!p||p.paused)return [];
   const stage=p.stages.find(s=>day>=s.start&&day<=s.end);
-  return stage?stage.doses.map(d=>({id:`${p.id}:${day}:${d.id}`,at:`${day}T${d.time}`,day,time:d.time,amount:Number(d.amount),product:p.product,form:p.form,unit:p.unit,stage:stage.name||'Plan stage'})):[];
+  return stage?stage.doses.map(d=>({id:`${p.id}:${day}:${d.id}`,at:`${day}T${d.time}`,day,time:d.time,amount:p.mode==='check'?null:Number(d.amount),product:p.product,form:p.form,unit:p.unit,stage:stage.name||'Plan stage'})):[];
 }
 export function status(event,logs,now=new Date()){
   const log=logs.find(l=>l.eventId===event.id);
@@ -75,8 +77,8 @@ export function due(s,now=new Date()){
 const icsText=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
 export function calendar(p){
   if(!p||p.paused)throw Error('Save an active plan before exporting.');
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//REVD//Kratom support demo//EN','CALSCALE:GREGORIAN'];
-  for(const stage of p.stages){let d=new Date(stage.start+'T12:00:00');while(dayKey(d)<=stage.end){for(const e of schedule(p,dayKey(d))){const stamp=e.at.replace(/[-:]/g,'')+'00';lines.push('BEGIN:VEVENT',`UID:${e.id}@revd-demo`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z/,'Z')}`,`DTSTART:${stamp}`,`SUMMARY:${icsText('Plan check-in: '+e.amount+' '+e.unit+' — '+e.product)}`,`DESCRIPTION:${icsText('Entered plan amount. Check your plan; this is not dosing advice. '+e.form)}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Review your entered plan','END:VALARM','END:VEVENT');}d.setDate(d.getDate()+1);}}
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//REVD//Recovery companion//EN','CALSCALE:GREGORIAN'];
+  for(const stage of p.stages){let d=new Date(stage.start+'T12:00:00');while(dayKey(d)<=stage.end){for(const e of schedule(p,dayKey(d))){const stamp=e.at.replace(/[-:]/g,'')+'00';lines.push('BEGIN:VEVENT',`UID:${e.id}@revd-demo`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z/,'Z')}`,`DTSTART:${stamp}`,`SUMMARY:${icsText(p.mode==='check'?'Check-in · '+e.product:'Plan check-in: '+e.amount+' '+e.unit+' — '+e.product)}`,`DESCRIPTION:${icsText(p.mode==='check'?'Review your goal · '+e.stage:'Entered plan amount. Check your plan; this is not dosing advice. '+e.form)}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Review your entered plan','END:VALARM','END:VEVENT');}d.setDate(d.getDate()+1);}}
   lines.push('END:VCALENDAR');return lines.join('\r\n');
 }
 export function sample(){
